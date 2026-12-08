@@ -10,7 +10,7 @@ Google Fonts, loaded in `index.html` (preconnect + `display=swap`). Icons are an
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
-  href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700&family=Shadows+Into+Light&display=swap"
+  href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700;800;900&family=Shadows+Into+Light&display=swap"
   rel="stylesheet">
 ```
 
@@ -18,7 +18,7 @@ Google Fonts, loaded in `index.html` (preconnect + `display=swap`). Icons are an
 
 ## Colors
 
-Rule of thumb: saffron surfaces always carry ink text (9.1:1). Orange used as text on light surfaces must be `--burnt-orange` (5.3:1 or better). White text only on `--cinnabar` or ink.
+Rule of thumb: saffron surfaces always carry ink text (9.1:1; this includes the saffron gradient buttons, 7.2:1 at the darkest end). Orange used as text on light surfaces must be `--burnt-orange` (5.3:1 or better). White text only on `--cinnabar` or ink (including the deep ink surfaces below). On dark sections (hero, CTA, reviews, footer band) eyebrows and highlighted words use `--deep-saffron` (5.1:1 or better on those backgrounds); `--ketchup-bright` is for decoration on ink only, never text.
 
 ``` css
 --rich-black-fogra-29: hsl(210, 26%, 7%);   /* ink */
@@ -44,7 +44,22 @@ Rule of thumb: saffron surfaces always carry ink text (9.1:1). Orange used as te
 --success: hsl(145, 63%, 24%);
 --success-bg: hsl(145, 55%, 94%);
 --error: hsl(3, 76%, 40%);
+
+/* derived: deeper surfaces, gradients and glows built from the palette above */
+--burgundy: hsl(355, 70%, 20%);             /* hero and CTA base behind the photo texture */
+--ink-deep: hsl(350, 42%, 8%);              /* warm near-black: ticker, action bar, dark sections */
+--ketchup-bright: hsl(3, 82%, 52%);         /* decorative accents on ink only (ticker diamonds, hero dot) */
+--glow-saffron: hsla(34, 100%, 56%, 0.5);
+--gradient-saffron: linear-gradient(135deg, hsl(42, 100%, 62%) 0%, hsl(34, 100%, 56%) 45%, hsl(26, 100%, 54%) 100%);
+--gradient-ember: linear-gradient(160deg, hsl(355, 62%, 22%) 0%, hsl(352, 50%, 12%) 55%, hsl(350, 42%, 8%) 100%);
+--gradient-warm-text: linear-gradient(100deg, hsl(3, 76%, 42%) 5%, hsl(22, 90%, 36%) 95%);   /* highlighted words on light surfaces */
 ```
+
+Where the gradients are used:
+
+- `--gradient-saffron`: primary buttons (ink text), the hero and dark-section highlighted words, eyebrow bars, card hover accent, action-bar Order button.
+- `--gradient-ember` plus saffron / ketchup radial glows: the reviews section, the footer CTA band, avatars.
+- `--gradient-warm-text`: the `<span class="span">` words in section titles on light surfaces (both ends at least 5.2:1 on `--isabelline` and white, so they also clear the 3:1 large-text bar). A saffron squiggle underline is drawn under each highlighted word.
 
 ## Typography
 
@@ -55,8 +70,8 @@ Fluid sizes (`clamp`) replace the old per-breakpoint overrides.
 --ff-roboto: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
 --ff-rubik: 'Rubik', 'Roboto', system-ui, sans-serif;
 
---fs-hero: clamp(4.2rem, 2.4rem + 6.4vw, 7.6rem);
---fs-1: clamp(3.2rem, 2.4rem + 2.6vw, 4.6rem);
+--fs-hero: clamp(4.6rem, 2.2rem + 7.6vw, 8rem);
+--fs-1: clamp(3.4rem, 2.2rem + 3.4vw, 5.6rem);
 --fs-2: clamp(2.2rem, 1.9rem + 1vw, 2.8rem);
 --fs-3: 1.9rem;
 --fs-4: 1.5rem;
@@ -65,7 +80,11 @@ Fluid sizes (`clamp`) replace the old per-breakpoint overrides.
 --fw-500: 500;
 --fw-600: 600;
 --fw-700: 700;
+--fw-800: 800;   /* hero and section headings (h1 and h2), prices, ticker */
+--fw-900: 900;   /* loaded with the font link, reserved for future use */
 ```
+
+Display headings are Rubik 800 with tight tracking (`-0.035em` to `-0.045em`) and a line height near 1. Eyebrows (`.section-subtitle`) are small uppercase Rubik with a saffron bar on each side. `--ff-shadows-into-light` is still used only for the hero eyebrow pill.
 
 ## Spacing and shape
 
@@ -82,6 +101,8 @@ Fluid sizes (`clamp`) replace the old per-breakpoint overrides.
 --shadow-1: 0 2px 8px hsla(0, 0%, 0%, 0.14);
 --shadow-2: 0 2px 4px hsla(210, 26%, 7%, 0.06), 0 8px 24px hsla(210, 26%, 7%, 0.08);
 --shadow-3: 0 4px 8px hsla(210, 26%, 7%, 0.08), 0 18px 40px hsla(210, 26%, 7%, 0.16);
+--shadow-4: 0 10px 20px hsla(210, 26%, 7%, 0.1), 0 34px 64px hsla(210, 26%, 7%, 0.22);   /* review cards, hovered specials */
+--shadow-glow: 0 12px 28px -8px hsla(30, 100%, 50%, 0.65);                              /* primary buttons */
 ```
 
 ## Transition
@@ -89,9 +110,18 @@ Fluid sizes (`clamp`) replace the old per-breakpoint overrides.
 ``` css
 --transition-1: 0.25s ease;
 --transition-2: 0.5s ease;
+--transition-3: 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);   /* scroll reveal, image zoom on hover */
 ```
 
-All motion (hero float, badge pulse, hover lift, running rider, delivery-rider scroll slide) is disabled under `prefers-reduced-motion: reduce`.
+All motion is disabled under `prefers-reduced-motion: reduce`: hero float, badge pulse, hero eyebrow dot pulse, the CSS ticker strip (it becomes a static wrapped row), scroll reveal, hover lift and image zoom on cards and buttons, the running footer rider and the delivery-rider scroll slide.
+
+Scroll reveal is progressive enhancement: `script.js` adds `.reveal` (hidden start state) only to `[data-reveal]` elements that are below the fold, and only when `IntersectionObserver` exists and reduced motion is off. `.is-in` is added when they enter the viewport. With JS off, with reduced motion, or for anything already on screen at load, content is simply visible.
+
+## Layout
+
+``` css
+--action-bar-h: 66px;   /* sticky mobile action bar (below 768px); back-to-top and toasts lift above it while it shows */
+```
 
 ## Focus
 

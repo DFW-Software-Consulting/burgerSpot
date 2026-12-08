@@ -47,14 +47,58 @@ document.addEventListener("keydown", (event) => {
 const header = $("[data-header]");
 const backTopBtn = $("[data-back-top-btn]");
 
+const actionBar = $("[data-action-bar]");
+
 const onScrollState = () => {
   const scrolled = window.scrollY >= 100;
   header.classList.toggle("active", scrolled);
   backTopBtn.classList.toggle("active", scrolled);
+  // sticky quick-action bar (small screens): appears once the hero is mostly behind us
+  if (actionBar) actionBar.classList.toggle("active", window.scrollY >= 420);
 };
 
 window.addEventListener("scroll", onScrollState, { passive: true });
 onScrollState();
+
+/**
+ * Scroll reveal: content below the fold fades up as it enters the viewport.
+ * The hidden starting state ("reveal") is only added here, so with JS off, with
+ * reduced motion, or without IntersectionObserver everything stays visible.
+ */
+if ("IntersectionObserver" in window && !reduceMotion.matches) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      el.classList.add("is-in");
+      revealObserver.unobserve(el);
+      // once the reveal has played, hand the element back to its own styles
+      // (card hover lift, shadow transitions) by dropping the reveal classes
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        el.removeEventListener("transitionend", onEnd);
+        el.classList.remove("reveal", "is-in");
+        el.style.removeProperty("--reveal-delay");
+      };
+      const onEnd = (e) => {
+        if (e.target === el && e.propertyName === "opacity") finish();
+      };
+      el.addEventListener("transitionend", onEnd);
+      setTimeout(finish, 1200);
+    });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+
+  $$("[data-reveal]").forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    // stagger siblings a little so grids ripple in instead of popping
+    const index = Array.from(el.parentElement.children).indexOf(el);
+    el.style.setProperty("--reveal-delay", `${(index % 3) * 90}ms`);
+    el.classList.add("reveal");
+    revealObserver.observe(el);
+  });
+}
 
 /**
  * Highlight the nav link of the section currently in view
@@ -278,7 +322,7 @@ toastClose.addEventListener("click", hideToast);
 $$("[data-demo-order]").forEach((button) => {
   button.addEventListener("click", () => {
     const item = button.dataset.demoOrder;
-    const what = item ? `“${item}”` : "Your order";
+    const what = item ? `“${item}”` : "your order";
     showToast(`Demo site: online ordering isn't connected, so ${what} wasn't placed. Nothing was sent.`);
   });
 });
