@@ -3253,8 +3253,9 @@ textarea.input-field {
     bottom: calc(var(--action-bar-h) + 78px);
   }
 
+  /* clear the action bar and the back-to-top button above it (14px offset + 48px button + 16px gap) */
   .footer-bottom {
-    padding-block-end: calc(22px + var(--action-bar-h));
+    padding-block-end: calc(var(--action-bar-h) + 78px + env(safe-area-inset-bottom, 0px));
   }
 
   .hero-proof {
