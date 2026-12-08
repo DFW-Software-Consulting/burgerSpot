@@ -3474,6 +3474,15 @@ html:not(.js) .action-bar {
   transform: none;
 }
 
+/* the Order Now item is a script-only button (toast), so drop it and split the bar between the two links */
+html:not(.js) .action-bar {
+  grid-template-columns: 1fr 1fr;
+}
+
+html:not(.js) .action-bar .action-primary {
+  display: none;
+}
+
 html:not(.js) .back-top-btn {
   opacity: 1;
   visibility: visible;
