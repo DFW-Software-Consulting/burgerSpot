@@ -204,7 +204,7 @@ body.active {
 
 .hero,
 .cta,
-.header:not(.active),
+.js .header:not(.active),
 .search-container,
 .footer-bottom {
   --focus-color: var(--white);
@@ -594,7 +594,9 @@ body.active {
   transition: background-color var(--transition-1), box-shadow var(--transition-1), padding var(--transition-1);
 }
 
-.header.active {
+/* solid look: scrolled with JS, or always without JS (no script to add .active) */
+.header.active,
+html:not(.js) .header {
   --color: var(--rich-black-fogra-29);
   --btn-color: var(--rich-black-fogra-29);
 
@@ -638,11 +640,13 @@ body.active {
   --color: var(--white);
 }
 
-.header.active .logo {
+.header.active .logo,
+html:not(.js) .header .logo {
   --color: var(--rich-black-fogra-29);
 }
 
-.header.active .logo .span {
+.header.active .logo .span,
+html:not(.js) .header .logo .span {
   color: var(--burnt-orange);
 }
 
@@ -658,13 +662,15 @@ body.active {
   --padding-inline: 22px;
 }
 
-.header.active .header-btn-group > .btn-outline {
+.header.active .header-btn-group > .btn-outline,
+html:not(.js) .header .header-btn-group > .btn-outline {
   --bg-color: var(--rich-black-fogra-29);
   --btn-color: var(--white);
   border-color: var(--rich-black-fogra-29);
 }
 
-.header.active .header-btn-group > .btn-outline:hover {
+.header.active .header-btn-group > .btn-outline:hover,
+html:not(.js) .header .header-btn-group > .btn-outline:hover {
   --bg-color: var(--deep-saffron);
   background-color: var(--deep-saffron);
   border-color: var(--deep-saffron);
@@ -2502,7 +2508,7 @@ textarea.input-field {
     transform: none;
   }
 
-  .header:not(.active) .navbar {
+  .js .header:not(.active) .navbar {
     --focus-color: var(--white);
   }
 
@@ -2529,7 +2535,9 @@ textarea.input-field {
   }
 
   .header.active .navbar-link:hover,
-  .header.active .navbar-link[aria-current="true"] {
+  .header.active .navbar-link[aria-current="true"],
+  html:not(.js) .header .navbar-link:hover,
+  html:not(.js) .header .navbar-link[aria-current="true"] {
     color: var(--burnt-orange);
   }
 
@@ -3240,7 +3248,8 @@ textarea.input-field {
     scroll-padding-bottom: var(--action-bar-h);
   }
 
-  .action-bar.active ~ .back-top-btn {
+  .action-bar.active ~ .back-top-btn,
+  html:not(.js) .action-bar ~ .back-top-btn {
     bottom: calc(var(--action-bar-h) + 14px);
   }
 
@@ -3450,6 +3459,24 @@ textarea.input-field {
       transform: translateX(-50%);
     }
   }
+}
+
+/* ----- no JavaScript: hide controls that need it, keep navigation reachable ----- */
+
+html:not(.js) .search-btn,
+html:not(.js) .nav-toggle-btn {
+  display: none;
+}
+
+/* the quick-action bar and back-to-top link are plain anchors, so show them without waiting for the scroll class */
+html:not(.js) .action-bar {
+  visibility: visible;
+  transform: none;
+}
+
+html:not(.js) .back-top-btn {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* ----- print: never leave scroll-reveal content hidden, drop the sticky bar ----- */
