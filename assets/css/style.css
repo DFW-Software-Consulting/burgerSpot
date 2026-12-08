@@ -3468,15 +3468,12 @@ html:not(.js) .nav-toggle-btn {
   display: none;
 }
 
-/* the quick-action bar and back-to-top link are plain anchors, so show them without waiting for the scroll class */
-html:not(.js) .action-bar {
-  visibility: visible;
-  transform: none;
-}
-
-/* the Order Now item is a script-only button (toast), so drop it and split the bar between the two links */
+/* the quick-action bar and back-to-top link are plain anchors, so show them without waiting for the scroll class;
+   the Order Now item is a script-only button (toast), so drop it and split the bar between the two links */
 html:not(.js) .action-bar {
   grid-template-columns: 1fr 1fr;
+  visibility: visible;
+  transform: none;
 }
 
 html:not(.js) .action-bar .action-primary {
