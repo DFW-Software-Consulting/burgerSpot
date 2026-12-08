@@ -12,20 +12,33 @@ The Burger Spot is a demo restaurant site for a fictional Dallas burger place, m
 
 ## Behaviour in `assets/js/script.js`
 
-Commented sections, in order: mobile nav, header and back-to-top on scroll, animated delivery rider tied to scroll (`[data-delivery-boy]`), menu filter and search, search overlay, toast notices, demo forms.
+Commented sections, in order: mobile nav, header, back-to-top and sticky action bar on scroll, scroll reveal (`[data-reveal]`), nav link highlight, animated delivery rider tied to scroll (`[data-delivery-boy]`), menu filter and search, search overlay, toast notices, demo forms.
 
 - Elements are found through `data-*` attributes (`data-menu-item`, `data-filter`, `data-search-*`, `data-toast`). Keep HTML and script in sync when renaming.
 - The menu filter keeps state in `menuState` (`category`, `query`). Search matches only dish name, description and category, using a precomputed `searchText` map, so prices and button labels never match.
 - "Order Now" buttons and forms are demos: they validate and show a toast or message, and send nothing.
-- Reduced-motion preference is honoured (`reduceMotion`).
+- Reduced-motion preference is honoured (`reduceMotion`). All new motion follows the same rule: CSS motion sits behind `prefers-reduced-motion` queries, JS motion checks `reduceMotion`.
+- Scroll reveal: `[data-reveal]` elements below the fold get `.reveal` (hidden) from the script and `.is-in` when seen. The hidden state exists only once JS added the class, so with JS off, with reduced motion, or without `IntersectionObserver` everything stays visible. New content blocks can opt in with `data-reveal`. Once the reveal transition ends (or after 1.2s), the script removes `.reveal`, `.is-in` and `--reveal-delay` so the element returns to its own styles (card hover lift, shadow transitions). Print CSS forces everything visible.
+- Breakpoints worth knowing: the footer CTA band and the contact section (Find us / Reserve a table) stack below 992px and go side by side from 992px. The action bar and its back-to-top/toast/footer offsets apply below 768px only.
+- Sticky action bar (`[data-action-bar]`, Menu / Hours & Location / Order Now, below 768px only): `onScrollState` adds `.active` after 420px of scroll. While active, CSS lifts the back-to-top button and toast above it (`.action-bar.active ~ ...`). Its Order Now button uses `data-demo-order`, so it shows the same demo toast.
+- Menu search matches `.card-title`, `.card-text` and `.category` inside each `[data-menu-item]`. Do not add those classes to new elements inside a menu item.
+
+## Page structure and design layer
+
+Sections keep their ids and order: hero, ticker strip (decorative, `aria-hidden`), promo, about, menu (`#food-menu`) with a CTA band after the list, CTA, delivery, reviews (`#reviews`, dark) with a CTA band, specials, crew, blog (`#blog`), contact (`#contact`, `#reservation`), footer with a CTA band. The hero carries the first existing review (Marcus T.) as a proof card; no new reviews, ratings, counts or claims were added, and every new line of copy is framing only.
+
+CSS layers in `assets/css/style.css`: base styles and breakpoints, then a `#POLISH` block (ticker, dark review section, CTA bands, action bar, hover states, reveal), then the reduced-motion and motion blocks at the end. The polish block is placed after the breakpoints on purpose so it can refine them.
+
+Dark sections (hero, CTA, reviews, footer band) set `--focus-color` to white. Wave dividers between sections use `shape-white.png` / `shape-grey.png`, whose colour must match the next section; the reviews section draws its own white top wave and the contact section drops its bottom wave because the next block is dark.
 
 ## Design tokens
 
-`style-guide.md` documents the `:root` variables and says to keep the two in sync. Contrast rules from it: saffron surfaces carry ink text, orange text on light surfaces must use `--burnt-orange`, white text only on `--cinnabar` or ink. Update both files when changing a colour.
+`style-guide.md` documents the `:root` variables and says to keep the two in sync. Contrast rules from it: saffron surfaces carry ink text, orange text on light surfaces must use `--burnt-orange`, white text only on `--cinnabar` or ink. Update both files when changing a colour or adding a token. The derived tokens (gradients, glows, deep ink) and the new type, shadow, transition and layout tokens are documented there too.
 
 ## Running and deploying
 
 - Open `index.html` or run `python3 -m http.server 8000`. All paths are relative so it works under a repository sub-path.
+- Fonts come from Google Fonts (Rubik 400 to 900). Headless Chrome in a locked-down environment may not reach Google Fonts and the render-blocking stylesheet can stall page load; for screenshots, use a scratch copy that points at local font files.
 - Published as a static site by GitHub Pages. No CI, lint or tests.
 
 ## Conventions and gotchas
